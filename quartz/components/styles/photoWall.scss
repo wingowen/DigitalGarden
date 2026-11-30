@@ -1,0 +1,149 @@
+.photo-wall {
+  margin: 1.5rem 0;
+}
+
+#photo-wall-root {
+  min-height: 200px;
+}
+
+.photo-wall-loading,
+.pw-empty {
+  color: var(--gray);
+  font-style: italic;
+  padding: 2rem 0;
+  text-align: center;
+}
+
+/* 顶部精选图 */
+.pw-feature {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  background: var(--lightgray);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.pw-feature-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 2.5rem 1.5rem 1.2rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: #fff;
+}
+
+.pw-feature-badge {
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+}
+
+.pw-feature-meta {
+  font-size: 0.9rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 目录导航已移至右侧栏，由 PhotoWallToc 组件复用原生 toc.scss 样式 */
+
+/* 三级目录标题：国家 / 省份 / 地点，用字号与字重区分层级，不显示字面井号 */
+.pw-country,
+.pw-province,
+.pw-place {
+  scroll-margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pw-country {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 2.2rem 0 1.2rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--lightgray);
+}
+
+.pw-province {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 1.6rem 0 0.8rem;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--gray);
+}
+
+.pw-place {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.2rem 0 0.6rem;
+  color: var(--foreground);
+}
+
+.pw-count {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--gray);
+  background: var(--lightgray);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+/* 月份分组 */
+.pw-month {
+  margin-bottom: 1.4rem;
+}
+
+.pw-month-label {
+  color: var(--gray);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+/* 缩略图网格：iPhone 照片风格的正方形密集排列 */
+.pw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 4px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 6px;
+  }
+}
+
+.pw-item {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--lightgray);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &:hover {
+    transform: scale(1.04);
+    opacity: 0.9;
+  }
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>站点管理 · 数字花园</title>
+
+    <!-- git-gateway backend 依赖 Netlify Identity 做认证 -->
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+
+    <style>
+      /* 照片勾选 widget：用 currentColor / 半透明色兼容 CMS 明暗主题 */
+      .pp-root {
+        padding: 4px 0;
+      }
+      .pp-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .pp-count {
+        font-weight: 600;
+        margin-right: auto;
+        white-space: nowrap;
+      }
+      .pp-search {
+        flex: 1 1 180px;
+        min-width: 140px;
+        padding: 6px 10px;
+        border: 1px solid rgba(128, 128, 128, 0.5);
+        border-radius: 6px;
+        background: rgba(128, 128, 128, 0.08);
+        color: inherit;
+        font: inherit;
+      }
+      .pp-btn {
+        padding: 6px 10px;
+        border: 1px solid rgba(128, 128, 128, 0.5);
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+      }
+      .pp-btn:hover {
+        background: rgba(128, 128, 128, 0.15);
+      }
+      .pp-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 10px;
+        max-height: 520px;
+        overflow-y: auto;
+        padding: 2px;
+      }
+      .pp-card {
+        position: relative;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        overflow: hidden;
+        padding: 0;
+        background: rgba(128, 128, 128, 0.08);
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .pp-card:hover {
+        border-color: rgba(128, 128, 128, 0.55);
+      }
+      .pp-card.pp-selected {
+        border-color: #2f80ed;
+        box-shadow: 0 0 0 2px rgba(47, 128, 237, 0.25);
+      }
+      .pp-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+      }
+      .pp-place,
+      .pp-date {
+        display: block;
+        padding: 4px 6px;
+        font-size: 12px;
+        line-height: 1.3;
+      }
+      .pp-date {
+        padding-top: 0;
+        opacity: 0.65;
+      }
+      .pp-order {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #2f80ed;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pp-hint,
+      .pp-error {
+        padding: 10px 2px;
+        opacity: 0.75;
+      }
+      .pp-error {
+        color: #d32f2f;
+        opacity: 1;
+      }
+      .pp-preview {
+        font-size: 12px;
+        line-height: 1.6;
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 自定义 widget 必须在 CMS 读取 config 之前注册，所以顺序不能颠倒 -->
+    <script src="https://cdn.jsdelivr.net/npm/decap-cms@3/dist/decap-cms.js"></script>
+    <script src="/admin/photo-picker.js"></script>
+  </body>
+</html>

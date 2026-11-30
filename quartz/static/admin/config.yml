@@ -1,0 +1,53 @@
+# Decap CMS 配置
+# 由 Quartz 从 quartz/static/admin/ 原样复制到构建产物 /admin/
+#
+# 部署到 Netlify 后需要启用（详见 README「Decap CMS 管理后台」）：
+#   1. Site configuration → Identity → Enable Identity
+#   2. Identity → Configuration → Git Gateway → Enable Git Gateway
+#   3. Identity → Invite users → 邀请自己登录
+# 这样 /admin/ 就能用 GitHub 账号登录后直接写回公开仓库。
+
+backend:
+  name: git-gateway
+  branch: main
+
+# 部署后改成你的 Netlify 域名（OAuth 回调会用到）
+# site_url: https://your-site-name.netlify.app
+
+# 本后台只勾选已有照片、不上传新文件；给一个合法目录避免 CMS 初始化报错
+media_folder: content/photos/large
+public_folder: /photos/large
+
+collections:
+  - name: settings
+    label: 站点设置
+    files:
+      - file: content/site-settings.json
+        label: 照片墙精选
+        name: site-settings
+        format: json
+        fields:
+          # 以下 hidden 字段是 site-settings.json 里的中文说明，
+          # 声明出来是为了让 CMS 保存时保留它们（未声明的字段会被丢弃）。
+          - label: 说明
+            name: _说明
+            widget: hidden
+            default: "站点设置。放在公开仓库 DigitalGarden 的 content/ 下，改完 push 即由 Netlify 重建生效。"
+          - label: 精选照片
+            name: featuredPhotos
+            widget: photo-picker
+            hint: "点击缩略图勾选或取消。留空 = 每次刷新随机展示一张；勾选后只从选中的照片里随机。"
+          - label: 说明
+            name: _featuredPhotos说明
+            widget: hidden
+            default: "照片墙顶部精选图的文件名列表（photos.json 里的 file 字段，含扩展名）。留空=每次随机挑一张（默认行为）；填了就从名单里随机，方便你挑出最喜欢的几张。"
+          - label: 每天固定同一张
+            name: featuredRotateDaily
+            widget: boolean
+            default: false
+            required: false
+            hint: "仅在勾选了精选照片后生效。开启 = 同一天内精选固定；关闭 = 每次刷新都从名单里随机。"
+          - label: 说明
+            name: _featuredRotateDaily说明
+            widget: hidden
+            default: "仅在 featuredPhotos 非空时生效。true = 同一天内精选图固定（按日期取模选一张），false = 每次刷新都从名单里随机。"

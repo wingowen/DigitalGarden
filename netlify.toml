@@ -1,0 +1,21 @@
+# Netlify 部署配置（正式落地时放到公开库 DigitalGarden 仓库根目录）
+[build]
+  # Quartz 会把 quartz/static/ 原样输出到 public/static/，
+  # 这里再复制一份到 public/admin/，让 CMS 落在惯例路径 /admin/
+  command = "npx quartz build && cp -r public/static/admin public/admin"
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Decap CMS 是单页应用：/admin 下的所有路径都回退到 admin/index.html，
+# 否则刷新编辑页或 OAuth 回调会 404。
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/index.html"
+  status = 200

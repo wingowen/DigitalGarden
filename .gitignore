@@ -1,0 +1,23 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 依赖与构建产物
+node_modules/
+public/
+public-v*/
+.quartz-cache/
+tsconfig.tsbuildinfo
+
+# 编辑器与临时
+.obsidian/
+.vscode/
+prof/
+private/
+.replit
+replit.nix
+
+# 本地预览工具（不随站点发布）
+serve.mjs
+
+# 注意：site-settings.json / photos.json 是站点配置，必须入库
