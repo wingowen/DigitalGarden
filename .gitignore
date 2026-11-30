@@ -21,3 +21,6 @@ replit.nix
 serve.mjs
 
 # 注意：site-settings.json / photos.json 是站点配置，必须入库
+
+# 查重报告（scripts/find-duplicates.py 生成）
+dup-report*.html

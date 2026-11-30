@@ -47,3 +47,15 @@ Netlify 连接本仓库后自动构建：
 ## 同步
 
 内容由私有仓库的同步程序按白名单推送，本仓库不直接编辑 `content/学习记录/` 下的笔记（会被下次同步覆盖）。可自由修改的站点级文件：`site-settings.json`、站点配置、CMS 后台。
+
+## 照片查重
+
+新增照片后先体检一遍，避免连拍/重复上墙：
+
+```bash
+uv run --with pillow --with numpy python3 scripts/find-duplicates.py
+```
+
+读 `content/photos.json`，用 pHash 比对 `content/photos/thumb/` 全部缩略图，列出构图接近的候选对（含日期、地点、清晰度），并在根目录生成 `dup-report.html`，左右并排看图拍板。脚本只读不删。
+
+确认重复后的处理：`photos.json` 删掉一条 → 移除 `thumb/` 与 `large/` 下同名两个文件 → 构建验证。同一瞬间优先保留清晰度（Laplacian 方差）更高的那张。
