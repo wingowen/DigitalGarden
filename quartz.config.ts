@@ -16,7 +16,9 @@ const config: QuartzConfig = {
       provider: "plausible",
     },
     locale: "zh-CN",
-    baseUrl: "localhost:8080",
+    // 线上域名（不含协议与尾斜杠）。Netlify 环境变量 SITE_BASE_URL 优先，
+    // 否则用默认 Netlify 域名，避免 sitemap/canonical/OG 指向 localhost。
+    baseUrl: process.env.SITE_BASE_URL ?? "wingo-dg.netlify.app",
     ignorePatterns: ["private", "templates", ".obsidian"],
     defaultDateType: "modified",
     theme: {

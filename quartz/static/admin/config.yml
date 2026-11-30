@@ -11,8 +11,8 @@ backend:
   name: git-gateway
   branch: main
 
-# 部署后改成你的 Netlify 域名（OAuth 回调会用到）
-# site_url: https://your-site-name.netlify.app
+# Decap CMS 部署后由 Netlify Identity（Git Gateway）登录，OAuth 回调需要站点地址
+site_url: https://wingo-dg.netlify.app
 
 # 本后台只勾选已有照片、不上传新文件；给一个合法目录避免 CMS 初始化报错
 media_folder: content/photos/large

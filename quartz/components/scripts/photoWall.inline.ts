@@ -183,9 +183,14 @@ function stepLightbox(delta: number): void {
 function renderFeature(photo: Photo): string {
   const src = escapeAttr(largeUrl(photo))
   const caption = escapeAttr(`精选 · ${placeLabel(photo)} · ${monthLabel(photo.date)}`)
+  // 精选图铺满内容列（桌面约 750 CSS px，2x 屏需 1500px），
+  // 只用 400px 缩略图会被放大 1.9 倍显得糊，所以桌面走 large（1600px），
+  // 窄屏仍用 thumb，靠 srcset 让浏览器自己挑。
   return `
     <div class="pw-feature" role="button" tabindex="0" data-lb-src="${src}" data-lb-caption="${caption}" title="点击查看大图">
-      <img src="${thumbUrl(photo)}" alt="精选照片" loading="eager" />
+      <img src="${src}" srcset="${thumbUrl(photo)} 400w, ${src} 1600w"
+           sizes="(max-width: 820px) 100vw, 760px"
+           alt="精选照片" loading="eager" decoding="async" />
       <div class="pw-feature-overlay">
         <span class="pw-feature-badge">精选</span>
         <span class="pw-feature-meta">${placeLabel(photo)} · ${monthLabel(photo.date)}</span>
