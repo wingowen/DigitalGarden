@@ -1,6 +1,10 @@
 {
   "_说明": "站点设置。放在公开仓库 DigitalGarden 的 content/ 下，改完 push 即由 Netlify 重建生效。",
-  "featuredPhotos": [],
+  "featuredPhotos": [
+    "20250218-云南-昆明-IMG_8646.heic",
+    "20250220-云南-大理-IMG_8898.heic",
+    "20250211-广西-梧州-IMG_6896.heic"
+  ],
   "_featuredPhotos说明": "照片墙顶部精选图的文件名列表（ photos.json 里的 file 字段，含扩展名）。留空=每次随机挑一张（默认行为）；填了就从名单里随机，方便你挑出最喜欢的几张。",
   "featuredRotateDaily": false,
   "_featuredRotateDaily说明": "仅在 featuredPhotos 非空时生效。true = 同一天内精选图固定（按日期取模选一张），false = 每次刷新都从名单里随机。"
