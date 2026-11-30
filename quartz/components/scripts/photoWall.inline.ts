@@ -3,6 +3,7 @@
  * 目录层级：国家 → 省份 → 地点，用 h1/h2/h3 的样式区分层级，不显示字面井号；
  * 目录导航由 PhotoWallToc 组件渲染在右侧栏，本脚本渲染完标题后派发
  * photowall:rendered 事件供其绑定滚动高亮。
+ * 点击缩略图/精选图在页内弹窗看大图（不跳转新标签），支持左右切换与 Esc 关闭。
  * 生命周期遵循 Quartz SPA 约定：
  * - 监听 "nav" 事件：每次页面导航（含浏览器后退）后重新渲染
  * - 渲染前清空容器：保证幂等，后退时不会叠加出两层网格
@@ -92,9 +93,98 @@ function anchorId(...parts: string[]): string {
   return parts.join("-").replace(/\s/g, "-")
 }
 
+// 写进 HTML 属性前转义，避免文件名/地点里的引号截断属性
+function escapeAttr(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/'/g, "&#39;")
+}
+
+/* ── 页内弹窗（lightbox）──────────────────────────────────────────
+ * 只在首次点击时创建，之后复用同一个 DOM；挂到 body 而非容器内，
+ * 这样 Quartz SPA 用 micromorph 替换正文时弹窗不会被连带清掉。
+ */
+interface LightboxItem {
+  src: string
+  caption: string
+}
+let lightboxItems: LightboxItem[] = []
+let lightboxIndex = 0
+let lightboxEl: HTMLElement | null = null
+let savedBodyOverflow = ""
+let lightboxKeys: ((e: KeyboardEvent) => void) | null = null
+
+function ensureLightbox(): HTMLElement {
+  if (lightboxEl && document.contains(lightboxEl)) return lightboxEl
+  const lb = document.createElement("div")
+  lb.id = "pw-lightbox"
+  lb.className = "pw-lightbox"
+  lb.innerHTML = `
+    <button type="button" class="pw-lb-close" aria-label="关闭">×</button>
+    <button type="button" class="pw-lb-nav pw-lb-prev" aria-label="上一张">‹</button>
+    <figure class="pw-lb-figure">
+      <img class="pw-lb-img" src="" alt="照片大图" />
+      <figcaption class="pw-lb-caption"></figcaption>
+    </figure>
+    <button type="button" class="pw-lb-nav pw-lb-next" aria-label="下一张">›</button>
+  `
+  lb.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement
+    if (t === lb || t.classList.contains("pw-lb-close")) closeLightbox()
+    else if (t.closest(".pw-lb-prev")) stepLightbox(-1)
+    else if (t.closest(".pw-lb-next")) stepLightbox(1)
+  })
+  document.body.appendChild(lb)
+  lightboxEl = lb
+  return lb
+}
+
+function showLightbox(index: number): void {
+  if (lightboxItems.length === 0) return
+  lightboxIndex = (index + lightboxItems.length) % lightboxItems.length
+  const lb = ensureLightbox()
+  const item = lightboxItems[lightboxIndex]
+  const img = lb.querySelector<HTMLImageElement>(".pw-lb-img")!
+  const caption = lb.querySelector<HTMLElement>(".pw-lb-caption")!
+  img.src = item.src
+  img.alt = item.caption
+  caption.textContent = `${item.caption} · ${lightboxIndex + 1} / ${lightboxItems.length}`
+  lb.classList.add("is-open")
+  savedBodyOverflow = document.body.style.overflow
+  document.body.style.overflow = "hidden"
+  // 键盘只在弹窗打开期间监听，避免 SPA 后退后残留
+  if (lightboxKeys) document.removeEventListener("keydown", lightboxKeys)
+  lightboxKeys = (e: KeyboardEvent) => {
+    if (e.key === "Escape") closeLightbox()
+    else if (e.key === "ArrowLeft") stepLightbox(-1)
+    else if (e.key === "ArrowRight") stepLightbox(1)
+  }
+  document.addEventListener("keydown", lightboxKeys)
+  lb.querySelector<HTMLButtonElement>(".pw-lb-close")!.focus()
+}
+
+function closeLightbox(): void {
+  if (!lightboxEl || !lightboxEl.classList.contains("is-open")) return
+  lightboxEl.classList.remove("is-open")
+  document.body.style.overflow = savedBodyOverflow
+  if (lightboxKeys) {
+    document.removeEventListener("keydown", lightboxKeys)
+    lightboxKeys = null
+  }
+}
+
+function stepLightbox(delta: number): void {
+  showLightbox(lightboxIndex + delta)
+}
+
 function renderFeature(photo: Photo): string {
+  const src = escapeAttr(largeUrl(photo))
+  const caption = escapeAttr(`精选 · ${placeLabel(photo)} · ${monthLabel(photo.date)}`)
   return `
-    <div class="pw-feature">
+    <div class="pw-feature" role="button" tabindex="0" data-lb-src="${src}" data-lb-caption="${caption}" title="点击查看大图">
       <img src="${thumbUrl(photo)}" alt="精选照片" loading="eager" />
       <div class="pw-feature-overlay">
         <span class="pw-feature-badge">精选</span>
@@ -141,12 +231,14 @@ function countPhotos(tree: CountryMap): number {
 function renderMonthGroup(month: string, photos: Photo[]): string {
   const label = monthLabel(month === "unknown" ? null : `${month}-01`)
   const items = photos
-    .map(
-      (p) => `
-        <a class="pw-item" href="${largeUrl(p)}" target="_blank" title="${placeLabel(p)} · ${p.date || "未知日期"}（点击看大图）">
-          <img src="${thumbUrl(p)}" alt="${p.file}" loading="lazy" />
-        </a>`,
-    )
+    .map((p) => {
+      const src = escapeAttr(largeUrl(p))
+      const caption = escapeAttr(`${placeLabel(p)} · ${p.date || "未知日期"}`)
+      return `
+        <button type="button" class="pw-item" data-lb-src="${src}" data-lb-caption="${caption}" title="${caption}（点击查看大图）">
+          <img src="${thumbUrl(p)}" alt="${escapeAttr(p.file)}" loading="lazy" />
+        </button>`
+    })
     .join("")
   return `
     <div class="pw-month">
@@ -222,6 +314,35 @@ async function setupPhotoWall() {
     // 再次确认容器仍在页面中（防止竞态）
     if (!document.contains(root)) return
     root.innerHTML = html
+
+    // 按 DOM 顺序收集弹窗数据：精选图在前，后面是网格里的每张照片
+    const clickable = [...root.querySelectorAll<HTMLElement>("[data-lb-src]")]
+    lightboxItems = clickable.map((el) => ({
+      src: el.dataset.lbSrc ?? "",
+      caption: el.dataset.lbCaption ?? "",
+    }))
+    clickable.forEach((el, i) => {
+      el.dataset.lbIndex = String(i)
+    })
+
+    // 事件委托绑在容器上：重渲染后不用逐张重新绑定
+    if (!root.dataset.lbBound) {
+      root.dataset.lbBound = "1"
+      const onActivate = (e: Event) => {
+        const target = (e.target as HTMLElement).closest<HTMLElement>("[data-lb-index]")
+        if (!target || !root.contains(target)) return
+        if (e.type === "keydown" && e instanceof KeyboardEvent && e.key !== "Enter" && e.key !== " ") return
+        e.preventDefault()
+        showLightbox(Number(target.dataset.lbIndex))
+      }
+      root.addEventListener("click", onActivate)
+      root.addEventListener("keydown", onActivate)
+      window.addCleanup(() => {
+        root.removeEventListener("click", onActivate)
+        root.removeEventListener("keydown", onActivate)
+      })
+    }
+
     // 标题已就位，通知右侧 TOC 绑定滚动高亮 observer
     // Quartz 把 document.dispatchEvent 的类型收窄到内置事件，这里放行自定义事件名
     ;(document as unknown as EventTarget).dispatchEvent(new Event("photowall:rendered"))
@@ -233,5 +354,6 @@ async function setupPhotoWall() {
 
 // Quartz SPA 约定：spa.inline.ts 初始化末尾会主动发一次 nav，无需额外裸调用
 document.addEventListener("nav", () => {
+  closeLightbox() // SPA 导航时先关弹窗，避免遮罩残留
   setupPhotoWall()
 })

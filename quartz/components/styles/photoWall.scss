@@ -23,6 +23,7 @@
   overflow: hidden;
   margin-bottom: 2rem;
   background: var(--lightgray);
+  cursor: pointer;
 
   img {
     width: 100%;
@@ -129,8 +130,12 @@
 
 .pw-item {
   display: block;
+  width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   border-radius: 6px;
   background: var(--lightgray);
   transition: transform 0.15s ease, opacity 0.15s ease;
@@ -145,5 +150,113 @@
   &:hover {
     transform: scale(1.04);
     opacity: 0.9;
+  }
+}
+
+/* 页内弹窗：点缩略图看大图，不跳转新标签 */
+.pw-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem 4rem;
+  background: rgba(0, 0, 0, 0.88);
+  color: #fff;
+
+  &.is-open {
+    display: flex;
+  }
+}
+
+.pw-lb-figure {
+  margin: 0;
+  max-width: min(92vw, 1400px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.pw-lb-img {
+  max-width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+}
+
+.pw-lb-caption {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: center;
+}
+
+.pw-lb-close,
+.pw-lb-nav {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+.pw-lb-close {
+  top: 1.2rem;
+  right: 1.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.pw-lb-nav {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.8rem;
+  height: 2.8rem;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.pw-lb-prev {
+  left: 1.2rem;
+}
+
+.pw-lb-next {
+  right: 1.2rem;
+}
+
+@media (max-width: 640px) {
+  .pw-lightbox {
+    padding: 3rem 0.6rem;
+    gap: 0.2rem;
+  }
+
+  .pw-lb-nav {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 1.6rem;
+  }
+
+  .pw-lb-prev {
+    left: 0.3rem;
+  }
+
+  .pw-lb-next {
+    right: 0.3rem;
   }
 }
